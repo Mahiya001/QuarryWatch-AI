@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuarryWatch AI Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f8f5;
+            color: #263b30;
+        }
+
+        header {
+            background: #145c3b;
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .language-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .language-picker label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .language-note {
+            flex-basis: 100%;
+            color: #d9eee0;
+            font-size: 11px;
+        }
+
+        .language-picker select {
+            min-width: 180px;
+            padding: 10px 12px;
+            border: 1px solid #b9d4c1;
+            border-radius: 7px;
+            background: white;
+            color: #263b30;
+            font-size: 14px;
+        }
+
+        header h1 {
+            font-size: 27px;
+        }
+
+        header p {
+            margin-top: 7px;
+            color: #d9eee0;
+        }
+
+        nav {
+            background: white;
+            padding: 14px 5%;
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #dce8df;
+        }
+
+        nav a {
+            color: #176440;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1250px;
+            margin: 28px auto;
+        }
+
+        section {
+            background: white;
+            padding: 24px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #145c3b;
+            margin-bottom: 18px;
+            font-size: 21px;
+        }
+
+        h3 {
+            color: #23764e;
+            margin-bottom: 12px;
+        }
+
+        p {
+            line-height: 1.6;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: #eaf4ed;
+            padding: 22px;
+            border-radius: 10px;
+            border-left: 4px solid #23764e;
+        }
+
+        .card h3 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: #53665a;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .upload-box {
+            border: 2px dashed #8bb69a;
+            border-radius: 10px;
+            padding: 22px;
+            background: #f7fbf8;
+        }
+
+        .upload-box input {
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            background: #23764e;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px 5px 5px 0;
+        }
+
+        .btn:hover {
+            background: #145c3b;
+        }
+
+        .btn-secondary {
+            background: #536b5b;
+        }
+
+        .btn-danger {
+            background: #b84b4b;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 7px;
+            display: none;
+        }
+
+        .success {
+            display: block;
+            background: #e5f5e9;
+            color: #176440;
+        }
+
+        .error {
+            display: block;
+            background: #fdeaea;
+            color: #a32f2f;
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 430px;
+            border: none;
+            border-radius: 9px;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        .image-card {
+            background: #f5f9f6;
+            padding: 12px;
+            border-radius: 9px;
+        }
+
+        .image-card img {
+            width: 100%;
+            max-height: 270px;
+            object-fit: contain;
+            border-radius: 7px;
+            margin-top: 10px;
+        }
+
+        .architecture {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .step {
+            padding: 17px;
+            background: #eaf4ed;
+            border: 1px solid #c9dfcf;
+            border-radius: 9px;
+            text-align: center;
+            font-weight: bold;
+            color: #145c3b;
+        }
+
+        .step span {
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            margin-top: 7px;
+            color: #52665a;
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .candidate-card {
+            border: 1px solid #dce8df;
+            padding: 15px;
+            border-radius: 9px;
+            background: #fbfdfb;
+        }
+
+        .candidate-tools {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 0 0 18px;
+        }
+
+        .candidate-tools input,
+        .candidate-tools select {
+            flex: 1 1 220px;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid #b9cdbf;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+            color: #263b30;
+        }
+
+        .filter-summary {
+            margin: -5px 0 14px;
+            color: #53665a;
+            font-size: 13px;
+        }
+
+        .no-filter-results {
+            display: none;
+            padding: 15px;
+            color: #53665a;
+            background: #f4f8f5;
+            border-radius: 8px;
+        }
+
+        .candidate-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: contain;
+            background: #edf2ee;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+
+        .candidate-card button {
+            margin-top: 8px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #dce8df;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #23764e;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f4f8f5;
+        }
+
+        .notice {
+            background: #fff8e9;
+            border-left: 4px solid #d79a37;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #607366;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+
+            section {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div>
+        <h1>🌿 QuarryWatch AI</h1>
+        <p data-i18n="tagline">AI-Powered Satellite Monitoring and Quarry Boundary Encroachment Detection System</p>
+    </div>
+    <div class="language-picker">
+        <label for="languageSelect" data-i18n="languageLabel">Choose language</label>
+        <select id="languageSelect" aria-label="Choose dashboard language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="te">తెలుగు</option>
+            <option value="ur">اردو</option>
+            <option value="ta">தமிழ்</option>
+            <option value="ml">മലയാളം</option>
+            <option value="mr" disabled>मराठी — translation pending</option>
+            <option value="bn" disabled>বাংলা — translation pending</option>
+            <option value="gu" disabled>ગુજરાતી — translation pending</option>
+            <option value="pa" disabled>ਪੰਜਾਬੀ — translation pending</option>
+            <option value="or" disabled>ଓଡ଼ିଆ — translation pending</option>
+            <option value="as" disabled>অসমীয়া — translation pending</option>
+            <option value="sa" disabled>संस्कृतम् — translation pending</option>
+            <option value="ks" disabled>कॉशुर / کٲشُر — translation pending</option>
+            <option value="kok" disabled>कोंकणी — translation pending</option>
+            <option value="mni" disabled>মৈতৈলোন্ — translation pending</option>
+            <option value="ne" disabled>नेपाली — translation pending</option>
+            <option value="sd" disabled>سنڌي — translation pending</option>
+            <option value="doi" disabled>डोगरी — translation pending</option>
+            <option value="brx" disabled>बर' — translation pending</option>
+            <option value="sat" disabled>ᱥᱟᱱᱛᱟᱲᱤ</option>
+            <option value="mai" disabled>मैथिली — translation pending</option>
+        </select>
+        <small class="language-note" data-i18n="languageNote">More Indian languages are being added.</small>
+    </div>
+</header>
+
+<nav>
+    <a href="#dashboard" data-i18n="navDashboard">Dashboard</a>
+    <a href="#upload" data-i18n="navUpload">Upload Images</a>
+    <a href="#map" data-i18n="navMap">Monitoring Map</a>
+    <a href="#architecture" data-i18n="navArchitecture">Architecture</a>
+    <a href="#detection" data-i18n="navDetection">Detection Results</a>
+    <a href="#history" data-i18n="navHistory">Verification History</a>
+</nav>
+
+<div class="container">
+
+    <!-- DASHBOARD -->
+
+    <section id="dashboard">
+        <h2 data-i18n="dashboardTitle">Dashboard Overview</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>{{ candidate_count }}</h3>
+                <p data-i18n="totalCandidates">Total Candidate Regions</p>
+            </div>
+
+            <div class="card">
+                <h3>{{ visual_difference }}%</h3>
+                <p data-i18n="visualDifference">Preliminary Visual Difference</p>
+            </div>
+
+            <div class="card">
+                <h3 id="pendingCount">0</h3>
+                <p data-i18n="pending">Pending Verification</p>
+            </div>
+
+            <div class="card">
+                <h3 id="verifiedCount">0</h3>
+                <p data-i18n="verified">Verified</p>
+            </div>
+
+            <div class="card">
+                <h3 id="rejectedCount">0</h3>
+                <p data-i18n="rejected">Rejected</p>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- IMAGE UPLOAD -->
+
+    <section id="upload">
+        <h2 data-i18n="uploadTitle">Upload Satellite Images</h2>
+
+        <p data-i18n="uploadDescription">Upload an earlier satellite image and a later satellite image of the same monitoring area to compare visual changes.</p>
+
+        <form id="uploadForm" enctype="multipart/form-data">
+
+            <div class="upload-grid">
+
+                <div class="upload-box">
+                    <h3 data-i18n="earlierImage">Earlier Satellite Image</h3>
+                    <p data-i18n="selectOlder">Select the older image.</p>
+                    <input
+                        type="file"
+                        name="before_image"
+                        id="beforeImage"
+                        accept=".jpg,.jpeg,.png"
+                        required
+                    >
+                    <img id="beforePreview"
+                         style="display:none;width:100%;max-height:180px;object-fit:contain;margin-top:12px;">
+                </div>
+
+                <div class="upload-box">
+                    <h3 data-i18n="laterImage">Later Satellite Image</h3>
+                    <p data-i18n="selectNewer">Select the newer image.</p>
+                    <input
+                        type="file"
+                        name="after_image"
+                        id="afterImage"
+                        accept=".jpg,.jpeg,.png"
+                        required
+                    >
+                    <img id="afterPreview"
+                         style="display:none;width:100%;max-height:180px;object-fit:contain;margin-top:12px;">
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn" id="uploadButton">
+                <span data-i18n="uploadRun">Upload Images & Run Analysis</span>
+            </button>
+
+        </form>
+
+        <div id="uploadMessage" class="status-message"></div>
+    </section>
+
+
+    <!-- MAP -->
+
+    <section id="map">
+        <h2 data-i18n="monitoringLocation">Monitoring Location</h2>
+
+        <p data-i18n="illustrativeLocation">Illustrative monitoring location: Chikkaballapur, Karnataka. The marker is not a verified quarry boundary or detection coordinate.</p>
+
+        <div class="map-container">
+            {{ map_html | safe }}
+        </div>
+    </section>
+
+
+    <!-- BEFORE AND AFTER IMAGES -->
+
+    <section>
+        <h2 data-i18n="imageComparison">Satellite Image Comparison</h2>
+
+        <div class="image-grid">
+
+            <div class="image-card">
+                <h3 data-i18n="earlierImageTitle">Earlier Image</h3>
+                <img src="{{ url_for('static', filename='quarry_before.jpg') }}"
+                     alt="Earlier satellite image">
+            </div>
+
+            <div class="image-card">
+                <h3 data-i18n="laterImageTitle">Later Image</h3>
+                <img src="{{ url_for('static', filename='quarry_after.jpg') }}"
+                     alt="Later satellite image">
+            </div>
+
+            <div class="image-card">
+                <h3 data-i18n="alignedImageTitle">Aligned Later Image</h3>
+                <img src="{{ url_for('static', filename='aligned_after.jpg') }}"
+                     alt="Aligned satellite image">
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- SYSTEM ARCHITECTURE -->
+
+    <section id="architecture">
+        <h2 data-i18n="systemArchitecture">System Architecture</h2>
+
+        <p data-i18n="workflowIntro">QuarryWatch AI follows this image-monitoring workflow:</p>
+
+        <br>
+
+        <div class="architecture">
+
+            <div class="step">
+                <span data-i18n="step1Title">01. Image Input</span>
+
+                <span data-i18n="step1Text">Earlier and later satellite images</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step2Title">02. Preprocessing</span>
+
+                <span data-i18n="step2Text">Image loading and resizing</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step3Title">03. Image Alignment</span>
+
+                <span data-i18n="step3Text">ECC-based alignment</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step4Title">04. Normalization</span>
+
+                <span data-i18n="step4Text">Brightness adjustment</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step5Title">05. Change Detection</span>
+
+                <span data-i18n="step5Text">Pixel-level visual comparison</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step6Title">06. Region Extraction</span>
+
+                <span data-i18n="step6Text">Identify candidate change regions</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step7Title">07. Candidate Generation</span>
+
+                <span data-i18n="step7Text">Save candidate image crops</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step8Title">08. Human Verification</span>
+
+                <span data-i18n="step8Text">Review candidate regions</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step9Title">09. Status Management</span>
+
+                <span data-i18n="step9Text">Pending, Verified or Rejected</span>
+            </div>
+
+            <div class="step">
+                <span data-i18n="step10Title">10. Report Generation</span>
+
+                <span data-i18n="step10Text">CSV and PDF reports</span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- CHANGE DETECTION -->
+
+    <section id="detection">
+        <h2 data-i18n="changeResults">Change Detection Results</h2>
+
+        <div class="image-grid">
+
+            <div class="image-card">
+                <h3 data-i18n="changeMap">Change Map</h3>
+                <img src="{{ url_for('static', filename='change_map.jpg') }}"
+                     alt="Change map">
+            </div>
+
+            <div class="image-card">
+                <h3 data-i18n="highlightedChanges">Highlighted Changes</h3>
+                <img src="{{ url_for('static', filename='change_highlight.jpg') }}"
+                     alt="Highlighted change regions">
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- CANDIDATE INSPECTION -->
+
+    <section>
+        <h2 data-i18n="candidateInspection">Candidate Region Inspection</h2>
+
+        <div class="candidate-tools">
+            <input type="search" id="candidateSearch"
+                   placeholder="Search by candidate ID (e.g. 12)" data-i18n-placeholder="searchCandidate"
+                   aria-label="Search candidate by ID">
+
+            <select id="candidateStatusFilter" aria-label="Filter candidates by status">
+                <option value="all" data-i18n="allStatuses">All statuses</option>
+                <option value="Pending Verification" data-i18n="pending">Pending Verification</option>
+                <option value="Verified" data-i18n="verified">Verified</option>
+                <option value="Rejected" data-i18n="rejected">Rejected</option>
+            </select>
+        </div>
+
+        <p class="filter-summary" id="candidateFilterSummary" aria-live="polite"></p>
+
+        <div class="candidate-grid">
+
+            {% for candidate in results.candidates %}
+
+            <div class="candidate-card" data-candidate-id="{{ candidate.id }}">
+
+                <h3><span data-i18n="candidate">Candidate</span> {{ candidate.id }}</h3>
+
+                <img
+                    src="{{ url_for('static', filename='candidates/' + candidate.image) }}"
+                    alt="Candidate region"
+                >
+
+                {% if candidate.before_image %}
+                <p><b><span data-i18n="earlierContext">Earlier image context:</span></b></p>
+
+                <img
+                    src="{{ url_for('static', filename='candidates/' + candidate.before_image) }}"
+                    alt="Earlier candidate context"
+                >
+                {% endif %}
+
+                <p><b data-i18n="area">Area:</b> {{ candidate.area_pixels }} <span data-i18n="pixelsUnit">pixels</span></p>
+                <p><b data-i18n="position">Position:</b> X={{ candidate.x }}, Y={{ candidate.y }}</p>
+                <p><b data-i18n="status">Status:</b> <span id="status-{{ candidate.id }}" data-status="{{ candidate.status }}">{{ candidate.status }}</span></p>
+
+                <button class="btn" data-i18n="verify"
+                    onclick="updateStatus({{ candidate.id }}, 'Verified')">
+                    <span data-i18n="verify">Verify</span>
+                </button>
+
+                <button class="btn btn-danger" data-i18n="reject"
+                    onclick="updateStatus({{ candidate.id }}, 'Rejected')">
+                    <span data-i18n="reject">Reject</span>
+                </button>
+
+                <button class="btn btn-secondary" data-i18n="pendingButton"
+                    onclick="updateStatus({{ candidate.id }}, 'Pending Verification')">
+                    <span data-i18n="pendingButton">Pending</span>
+                </button>
+
+            </div>
+
+            {% else %}
+
+            <p data-i18n="noCandidates">No candidate regions are available yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="no-filter-results" id="noCandidateMatches" data-i18n="noMatches">No candidates match your search or selected status.</p>
+    </section>
+
+
+    <!-- CANDIDATE TABLE -->
+
+    <section>
+        <h2 data-i18n="candidateSummary">Candidate Summary</h2>
+
+        <div class="table-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th data-i18n="idLabel">ID</th>
+                        <th data-i18n="xLabel">X</th>
+                        <th data-i18n="yLabel">Y</th>
+                        <th data-i18n="widthLabel">Width</th>
+                        <th data-i18n="heightLabel">Height</th>
+                        <th data-i18n="areaPixels">Area (Pixels)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for candidate in results.candidates %}
+
+                    <tr>
+                        <td>{{ candidate.id }}</td>
+                        <td>{{ candidate.x }}</td>
+                        <td>{{ candidate.y }}</td>
+                        <td>{{ candidate.width }}</td>
+                        <td>{{ candidate.height }}</td>
+                        <td>{{ candidate.area_pixels }} <span data-i18n="pixelsUnit">pixels</span></td>
+                        <td id="table-status-{{ candidate.id }}" data-status="{{ candidate.status }}">
+                            {{ candidate.status }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" data-i18n="noCandidatesTable">No candidates available.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <br>
+
+        <a href="/download_csv" class="btn" data-i18n="downloadCandidateCsv">Download Candidate CSV</a>
+        <a href="/download_pdf_report" class="btn" data-i18n="downloadPdf">Download PDF Report</a>
+
+    </section>
+
+
+    <!-- VERIFICATION HISTORY -->
+
+    <section id="history">
+        <h2 data-i18n="verificationHistory">Verification History</h2>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th data-i18n="candidateId">Candidate ID</th>
+                        <th data-i18n="previousStatus">Previous Status</th>
+                        <th data-i18n="newStatus">New Status</th>
+                        <th data-i18n="dateTime">Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTable">
+                    <tr>
+                        <td colspan="4" data-i18n="loadingHistory">Loading history...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <br>
+
+        <a href="/download_history_csv" class="btn" data-i18n="downloadHistoryCsv">
+            Download History CSV
+        </a>
+
+    </section>
+
+
+    <!-- DISCLAIMER -->
+
+    <section>
+        <h2 data-i18n="importantNotice">Important Notice</h2>
+
+        <div class="notice" data-i18n="importantText">QuarryWatch AI identifies preliminary visual-change regions from satellite image comparisons. These are not automatically confirmed quarry activities or legal encroachments. Official lease-boundary data, accurate georeferencing and human verification are required before making any conclusion about boundary violations.</div>
+    </section>
+
+</div>
+
+
+<footer>
+    QuarryWatch AI | Young Innovators Program | 2026
+</footer>
+
+
+<script>
+const QW_TRANSLATIONS = {"en":{"languageLabel":"Choose language","tagline":"AI-Powered Satellite Monitoring and Quarry Boundary Encroachment Detection System","navDashboard":"Dashboard","navUpload":"Upload Images","navMap":"Monitoring Map","navArchitecture":"Architecture","navDetection":"Detection Results","navHistory":"Verification History","dashboardTitle":"Dashboard Overview","totalCandidates":"Total Candidate Regions","visualDifference":"Preliminary Visual Difference","pending":"Pending Verification","verified":"Verified","rejected":"Rejected","uploadTitle":"Upload Satellite Images","earlierImage":"Earlier Satellite Image","selectOlder":"Select the older image.","laterImage":"Later Satellite Image","selectNewer":"Select the newer image.","uploadRun":"Upload Images & Run Analysis","monitoringLocation":"Monitoring Location","imageComparison":"Satellite Image Comparison","systemArchitecture":"System Architecture","changeResults":"Change Detection Results","candidateInspection":"Candidate Region Inspection","searchCandidate":"Search by candidate ID (e.g. 12)","allStatuses":"All statuses","candidateSummary":"Candidate Summary","verificationHistory":"Verification History","importantNotice":"Important Notice","previousStatus":"Previous Status","newStatus":"New Status","dateTime":"Date & Time","candidateId":"Candidate ID","downloadCandidateCsv":"Download Candidate CSV","downloadPdf":"Download PDF Report","downloadHistoryCsv":"Download History CSV","earlierContext":"Earlier image context:","area":"Area:","position":"Position:","status":"Status:","verify":"Verify","reject":"Reject","pendingButton":"Pending","candidate":"Candidate","filterSummary":"Showing {visible} of {total} candidate regions.","noMatches":"No candidates match your search or selected status.","noCandidates":"No candidate regions are available yet.","loadingHistory":"Loading history...","noHistory":"No verification history available.","selectBothImages":"Please select both images.","invalidImage":"Please select JPG, JPEG or PNG images.","sizeLimit":"The combined image size must be below 20 MB.","processing":"Processing Images...","uploading":"Uploading images and running comparison. Please wait...","refreshing":"Refreshing dashboard...","uploadFailed":"Image processing failed.","updateFailed":"Unable to update status.","earlierImageShort":"Earlier Image","laterImageShort":"Later Image","workflowIntro":"QuarryWatch AI follows this image-monitoring workflow:","changeMap":"Change Map","highlightedChanges":"Highlighted Changes","pixelsUnit":"pixels","idLabel":"ID","xLabel":"X","yLabel":"Y","widthLabel":"Width","heightLabel":"Height","areaPixels":"Area (Pixels)","noCandidatesTable":"No candidates available.","languageNote":"More Indian languages are being added.","uploadDescription":"Upload an earlier satellite image and a later satellite image of the same monitoring area to compare visual changes.","illustrativeLocation":"Illustrative monitoring location: Chikkaballapur, Karnataka. The marker is not a verified quarry boundary or detection coordinate.","earlierImageTitle":"Earlier Image","laterImageTitle":"Later Image","alignedImageTitle":"Aligned Later Image","importantText":"QuarryWatch AI identifies preliminary visual-change regions from satellite image comparisons. These are not automatically confirmed quarry activities or legal encroachments. Official lease-boundary data, accurate georeferencing and human verification are required before making any conclusion about boundary violations.","step1Title":"01. Image Input","step1Text":"Earlier and later satellite images","step2Title":"02. Preprocessing","step2Text":"Image loading and resizing","step3Title":"03. Image Alignment","step3Text":"ECC-based alignment","step4Title":"04. Normalization","step4Text":"Brightness adjustment","step5Title":"05. Change Detection","step5Text":"Pixel-level visual comparison","step6Title":"06. Region Extraction","step6Text":"Identify candidate change regions","step7Title":"07. Candidate Generation","step7Text":"Save candidate image crops","step8Title":"08. Human Verification","step8Text":"Review candidate regions","step9Title":"09. Status Management","step9Text":"Pending, Verified or Rejected","step10Title":"10. Report Generation","step10Text":"CSV and PDF reports"},"hi":{"languageLabel":"भाषा चुनें","tagline":"एआई-संचालित उपग्रह निगरानी और खदान सीमा अतिक्रमण पहचान प्रणाली","navDashboard":"डैशबोर्ड","navUpload":"चित्र अपलोड करें","navMap":"निगरानी मानचित्र","navArchitecture":"वास्तुकला","navDetection":"पहचान परिणाम","navHistory":"सत्यापन इतिहास","dashboardTitle":"डैशबोर्ड अवलोकन","totalCandidates":"कुल संभावित क्षेत्र","visualDifference":"प्रारंभिक दृश्य अंतर","pending":"सत्यापन लंबित","verified":"सत्यापित","rejected":"अस्वीकृत","uploadTitle":"उपग्रह चित्र अपलोड करें","earlierImage":"पहले का उपग्रह चित्र","selectOlder":"पुराना चित्र चुनें","laterImage":"बाद का उपग्रह चित्र","selectNewer":"नया चित्र चुनें","uploadRun":"चित्र अपलोड करें और विश्लेषण चलाएँ","monitoringLocation":"निगरानी स्थान","imageComparison":"उपग्रह चित्र तुलना","systemArchitecture":"सिस्टम वास्तुकला","changeResults":"परिवर्तन पहचान परिणाम","candidateInspection":"संभावित क्षेत्र निरीक्षण","searchCandidate":"उम्मीदवार आईडी खोजें","allStatuses":"सभी स्थितियाँ","candidateSummary":"उम्मीदवार सारांश","verificationHistory":"सत्यापन इतिहास","importantNotice":"महत्वपूर्ण सूचना","previousStatus":"पिछली स्थिति","newStatus":"नई स्थिति","dateTime":"दिनांक और समय","candidateId":"उम्मीदवार आईडी","downloadCandidateCsv":"उम्मीदवार CSV डाउनलोड करें","downloadPdf":"PDF रिपोर्ट डाउनलोड करें","downloadHistoryCsv":"इतिहास CSV डाउनलोड करें","earlierContext":"पहले के चित्र का संदर्भ","area":"क्षेत्रफल:","position":"स्थिति:","status":"स्थिति:","verify":"सत्यापित करें","reject":"अस्वीकार करें","pendingButton":"लंबित रखें","candidate":"उम्मीदवार","filterSummary":"{total} में से {visible} संभावित क्षेत्र दिखाए जा रहे हैं।","noMatches":"आपकी खोज या चुनी गई स्थिति से कोई क्षेत्र मेल नहीं खाता।","noCandidates":"अभी कोई संभावित क्षेत्र उपलब्ध नहीं है।","loadingHistory":"इतिहास लोड हो रहा है...","noHistory":"कोई सत्यापन इतिहास उपलब्ध नहीं है।","selectBothImages":"कृपया दोनों चित्र चुनें।","invalidImage":"कृपया JPG, JPEG या PNG चित्र चुनें।","sizeLimit":"दोनों चित्रों का कुल आकार 20 MB से कम होना चाहिए।","processing":"चित्रों का विश्लेषण हो रहा है...","uploading":"चित्र अपलोड हो रहे हैं और तुलना की जा रही है। कृपया प्रतीक्षा करें...","refreshing":"डैशबोर्ड रीफ़्रेश हो रहा है...","uploadFailed":"चित्र प्रक्रिया विफल रही।","updateFailed":"स्थिति अपडेट नहीं हो सकी।","earlierImageShort":"पहले का चित्र","laterImageShort":"बाद का चित्र","workflowIntro":"QuarryWatch AI इस चित्र-निगरानी प्रक्रिया का पालन करता है:","step1Title":"01. चित्र इनपुट","step1Text":"पहले और बाद की उपग्रह तस्वीरें","step2Title":"02. पूर्व-प्रसंस्करण","step2Text":"चित्र लोड करना और आकार बदलना","step3Title":"03. चित्र संरेखण","step3Text":"ECC आधारित संरेखण","step4Title":"04. सामान्यीकरण","step4Text":"चमक में समायोजन","step5Title":"05. बदलाव की पहचान","step5Text":"पिक्सेल स्तर पर दृश्य तुलना","step6Title":"06. क्षेत्र निकालना","step6Text":"संभावित बदलाव वाले क्षेत्रों की पहचान","step7Title":"07. संभावित क्षेत्र बनाना","step7Text":"चित्र के क्षेत्रीय भागों को सहेजना","step8Title":"08. मानव सत्यापन","step8Text":"संभावित क्षेत्रों की समीक्षा","step9Title":"09. स्थिति प्रबंधन","step9Text":"लंबित, सत्यापित या अस्वीकृत","step10Title":"10. रिपोर्ट तैयार करना","step10Text":"CSV और PDF रिपोर्ट","changeMap":"बदलाव का मानचित्र","highlightedChanges":"चिह्नित बदलाव","pixelsUnit":"पिक्सेल","idLabel":"आईडी","xLabel":"X","yLabel":"Y","widthLabel":"चौड़ाई","heightLabel":"ऊँचाई","areaPixels":"क्षेत्रफल (पिक्सेल)","noCandidatesTable":"कोई संभावित क्षेत्र उपलब्ध नहीं है。","earlierImageTitle":"पहले की तस्वीर","laterImageTitle":"बाद की तस्वीर","alignedImageTitle":"संरेखित बाद की तस्वीर","illustrativeLocation":"उदाहरण निगरानी स्थान: चिक्कबल्लापुर, कर्नाटक। यह चिह्न सत्यापित खदान सीमा या पहचान निर्देशांक नहीं है।","uploadDescription":"दृश्य बदलावों की तुलना करने के लिए एक ही निगरानी क्षेत्र की पहले और बाद की उपग्रह तस्वीरें अपलोड करें।","importantText":"QuarryWatch AI उपग्रह चित्रों की तुलना से प्रारंभिक दृश्य बदलाव वाले क्षेत्रों की पहचान करता है। ये अपने आप खदान गतिविधि या कानूनी अतिक्रमण की पुष्टि नहीं करते। सीमा उल्लंघन पर निष्कर्ष से पहले आधिकारिक पट्टा-सीमा डेटा, सटीक भू-संदर्भन और मानव सत्यापन आवश्यक हैं।","languageNote":"अन्य भारतीय भाषाएँ जोड़ी जा रही हैं।"},"kn":{"languageLabel":"ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ","tagline":"AI ಆಧಾರಿತ ಉಪಗ್ರಹ ಮೇಲ್ವಿಚಾರಣೆ ಮತ್ತು ಕ್ವಾರಿ ಗಡಿ ಅತಿಕ್ರಮಣ ಪತ್ತೆ ವ್ಯವಸ್ಥೆ","navDashboard":"ಡ್ಯಾಶ್‌ಬೋರ್ಡ್","navUpload":"ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ","navMap":"ಮೇಲ್ವಿಚಾರಣಾ ನಕ್ಷೆ","navArchitecture":"ವ್ಯವಸ್ಥೆಯ ವಿನ್ಯಾಸ","navDetection":"ಪತ್ತೆ ಫಲಿತಾಂಶಗಳು","navHistory":"ಪರಿಶೀಲನೆ ಇತಿಹಾಸ","dashboardTitle":"ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅವಲೋಕನ","totalCandidates":"ಒಟ್ಟು ಅಭ್ಯರ್ಥಿ ಪ್ರದೇಶಗಳು","visualDifference":"ಪ್ರಾಥಮಿಕ ದೃಶ್ಯ ವ್ಯತ್ಯಾಸ","pending":"ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ","verified":"ಪರಿಶೀಲಿಸಲಾಗಿದೆ","rejected":"ತಿರಸ್ಕರಿಸಲಾಗಿದೆ","uploadTitle":"ಉಪಗ್ರಹ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ","earlierImage":"ಹಿಂದಿನ ಉಪಗ್ರಹ ಚಿತ್ರ","selectOlder":"ಹಳೆಯ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ","laterImage":"ನಂತರದ ಉಪಗ್ರಹ ಚಿತ್ರ","selectNewer":"ಹೊಸ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ","uploadRun":"ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ವಿಶ್ಲೇಷಣೆ ನಡೆಸಿ","monitoringLocation":"ಮೇಲ್ವಿಚಾರಣಾ ಸ್ಥಳ","imageComparison":"ಉಪಗ್ರಹ ಚಿತ್ರ ಹೋಲಿಕೆ","systemArchitecture":"ವ್ಯವಸ್ಥೆಯ ವಿನ್ಯಾಸ","changeResults":"ಬದಲಾವಣೆ ಪತ್ತೆ ಫಲಿತಾಂಶಗಳು","candidateInspection":"ಅಭ್ಯರ್ಥಿ ಪ್ರದೇಶ ಪರಿಶೀಲನೆ","searchCandidate":"ಅಭ್ಯರ್ಥಿ ID ಹುಡುಕಿ","allStatuses":"ಎಲ್ಲಾ ಸ್ಥಿತಿಗಳು","candidateSummary":"ಅಭ್ಯರ್ಥಿ ಸಾರಾಂಶ","verificationHistory":"ಪರಿಶೀಲನೆ ಇತಿಹಾಸ","importantNotice":"ಮುಖ್ಯ ಸೂಚನೆ","previousStatus":"ಹಿಂದಿನ ಸ್ಥಿತಿ","newStatus":"ಹೊಸ ಸ್ಥಿತಿ","dateTime":"ದಿನಾಂಕ ಮತ್ತು ಸಮಯ","candidateId":"ಅಭ್ಯರ್ಥಿ ID","downloadCandidateCsv":"ಅಭ್ಯರ್ಥಿ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ","downloadPdf":"PDF ವರದಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ","downloadHistoryCsv":"ಇತಿಹಾಸ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ","earlierContext":"ಹಿಂದಿನ ಚಿತ್ರದ ವಿವರ","area":"ವಿಸ್ತೀರ್ಣ:","position":"ಸ್ಥಾನ:","status":"ಸ್ಥಿತಿ:","verify":"ಪರಿಶೀಲಿಸಿ","reject":"ತಿರಸ್ಕರಿಸಿ","pendingButton":"ಬಾಕಿ","candidate":"ಅಭ್ಯರ್ಥಿ","filterSummary":"ಒಟ್ಟು {total} ಪ್ರದೇಶಗಳಲ್ಲಿ {visible} ತೋರಿಸಲಾಗುತ್ತಿದೆ.","noMatches":"ನಿಮ್ಮ ಹುಡುಕಾಟ ಅಥವಾ ಆಯ್ದ ಸ್ಥಿತಿಗೆ ಹೊಂದುವ ಪ್ರದೇಶಗಳಿಲ್ಲ.","noCandidates":"ಇನ್ನೂ ಯಾವುದೇ ಅಭ್ಯರ್ಥಿ ಪ್ರದೇಶಗಳಿಲ್ಲ.","loadingHistory":"ಇತಿಹಾಸ ಲೋಡ್ ಆಗುತ್ತಿದೆ...","noHistory":"ಪರಿಶೀಲನೆ ಇತಿಹಾಸ ಲಭ್ಯವಿಲ್ಲ.","selectBothImages":"ದಯವಿಟ್ಟು ಎರಡೂ ಚಿತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.","invalidImage":"JPG, JPEG ಅಥವಾ PNG ಚಿತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.","sizeLimit":"ಎರಡು ಚಿತ್ರಗಳ ಒಟ್ಟು ಗಾತ್ರ 20 MB ಗಿಂತ ಕಡಿಮೆ ಇರಬೇಕು.","processing":"ಚಿತ್ರಗಳನ್ನು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ...","uploading":"ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಹೋಲಿಸಲಾಗುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಕಾಯಿರಿ...","refreshing":"ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮರುಲೋಡ್ ಆಗುತ್ತಿದೆ...","uploadFailed":"ಚಿತ್ರ ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಗಿದೆ.","updateFailed":"ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ.","earlierImageShort":"ಹಿಂದಿನ ಚಿತ್ರ","laterImageShort":"ನಂತರದ ಚಿತ್ರ","workflowIntro":"QuarryWatch AI ಈ ಚಿತ್ರ ಮೇಲ್ವಿಚಾರಣಾ ಕ್ರಮವನ್ನು ಅನುಸರಿಸುತ್ತದೆ:","step1Title":"01. ಚಿತ್ರ ಇನ್‌ಪುಟ್","step1Text":"ಹಿಂದಿನ ಮತ್ತು ನಂತರದ ಉಪಗ್ರಹ ಚಿತ್ರಗಳು","step2Title":"02. ಪೂರ್ವ ಸಂಸ್ಕರಣೆ","step2Text":"ಚಿತ್ರ ಲೋಡ್ ಮತ್ತು ಗಾತ್ರ ಬದಲಾವಣೆ","step3Title":"03. ಚಿತ್ರ ಹೊಂದಾಣಿಕೆ","step3Text":"ECC ಆಧಾರಿತ ಹೊಂದಾಣಿಕೆ","step4Title":"04. ಸಾಮಾನ್ಯೀಕರಣ","step4Text":"ಪ್ರಕಾಶ ಹೊಂದಾಣಿಕೆ","step5Title":"05. ಬದಲಾವಣೆ ಪತ್ತೆ","step5Text":"ಪಿಕ್ಸೆಲ್ ಮಟ್ಟದ ದೃಶ್ಯ ಹೋಲಿಕೆ","step6Title":"06. ಪ್ರದೇಶ ಹೊರತೆಗೆಯುವಿಕೆ","step6Text":"ಸಂಭಾವ್ಯ ಬದಲಾವಣೆ ಪ್ರದೇಶಗಳನ್ನು ಗುರುತಿಸಿ","step7Title":"07. ಅಭ್ಯರ್ಥಿ ರಚನೆ","step7Text":"ಅಭ್ಯರ್ಥಿ ಚಿತ್ರ ಭಾಗಗಳನ್ನು ಉಳಿಸಿ","step8Title":"08. ಮಾನವ ಪರಿಶೀಲನೆ","step8Text":"ಅಭ್ಯರ್ಥಿ ಪ್ರದೇಶಗಳನ್ನು ಪರಿಶೀಲಿಸಿ","step9Title":"09. ಸ್ಥಿತಿ ನಿರ್ವಹಣೆ","step9Text":"ಬಾಕಿ, ಪರಿಶೀಲಿಸಲಾಗಿದೆ ಅಥವಾ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ","step10Title":"10. ವರದಿ ರಚನೆ","step10Text":"CSV ಮತ್ತು PDF ವರದಿಗಳು","changeMap":"ಬದಲಾವಣೆ ನಕ್ಷೆ","highlightedChanges":"ಹೈಲೈಟ್ ಮಾಡಿದ ಬದಲಾವಣೆಗಳು","pixelsUnit":"ಪಿಕ್ಸೆಲ್‌ಗಳು","idLabel":"ಐಡಿ","xLabel":"X","yLabel":"Y","widthLabel":"ಅಗಲ","heightLabel":"ಎತ್ತರ","areaPixels":"ವಿಸ್ತೀರ್ಣ (ಪಿಕ್ಸೆಲ್‌ಗಳು)","noCandidatesTable":"ಯಾವುದೇ ಅಭ್ಯರ್ಥಿ ಪ್ರದೇಶಗಳು ಲಭ್ಯವಿಲ್ಲ。","languageNote":"ಇನ್ನಷ್ಟು ಭಾರತೀಯ ಭಾಷೆಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ.","uploadDescription":"ದೃಶ್ಯ ಬದಲಾವಣೆಗಳನ್ನು ಹೋಲಿಸಲು ಒಂದೇ ಮೇಲ್ವಿಚಾರಣಾ ಪ್ರದೇಶದ ಹಿಂದಿನ ಮತ್ತು ನಂತರದ ಉಪಗ್ರಹ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.","illustrativeLocation":"ಉದಾಹರಣೆಯ ಮೇಲ್ವಿಚಾರಣಾ ಸ್ಥಳ: ಚಿಕ್ಕಬಳ್ಳಾಪುರ, ಕರ್ನಾಟಕ. ಈ ಗುರುತು ದೃಢೀಕರಿಸಿದ ಕ್ವಾರಿ ಗಡಿ ಅಥವಾ ಪತ್ತೆ ನಿರ್ದೇಶಾಂಕವಲ್ಲ.","earlierImageTitle":"ಹಿಂದಿನ ಚಿತ್ರ","laterImageTitle":"ನಂತರದ ಚಿತ್ರ","alignedImageTitle":"ಜೋಡಿಸಲಾದ ನಂತರದ ಚಿತ್ರ","importantText":"QuarryWatch AI ಉಪಗ್ರಹ ಚಿತ್ರಗಳ ಹೋಲಿಕೆಯಿಂದ ಪ್ರಾಥಮಿಕ ದೃಶ್ಯ ಬದಲಾವಣೆ ಪ್ರದೇಶಗಳನ್ನು ಗುರುತಿಸುತ್ತದೆ. ಇವು ಕ್ವಾರಿ ಚಟುವಟಿಕೆ ಅಥವಾ ಕಾನೂನುಬಾಹಿರ ಅತಿಕ್ರಮಣವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ದೃಢೀಕರಿಸುವುದಿಲ್ಲ. ಗಡಿ ಉಲ್ಲಂಘನೆ ಕುರಿತು ನಿರ್ಧಾರಕ್ಕೆ ಅಧಿಕೃತ ಗುತ್ತಿಗೆ ಗಡಿ ಡೇಟಾ, ನಿಖರ ಭೂ-ಉಲ್ಲೇಖನ ಮತ್ತು ಮಾನವ ಪರಿಶೀಲನೆ ಅಗತ್ಯ."},"te":{"languageLabel":"భాషను ఎంచుకోండి","tagline":"AI ఆధారిత ఉపగ్రహ పర్యవేక్షణ మరియు క్వారీ సరిహద్దు ఆక్రమణ గుర్తింపు వ్యవస్థ","navDashboard":"డాష్‌బోర్డ్","navUpload":"చిత్రాలను అప్‌లోడ్ చేయండి","navMap":"పర్యవేక్షణ మ్యాప్","navArchitecture":"వ్యవస్థ నిర్మాణం","navDetection":"గుర్తింపు ఫలితాలు","navHistory":"ధృవీకరణ చరిత్ర","dashboardTitle":"డాష్‌బోర్డ్ అవలోకనం","totalCandidates":"మొత్తం అభ్యర్థి ప్రాంతాలు","visualDifference":"ప్రాథమిక దృశ్య వ్యత్యాసం","pending":"ధృవీకరణ పెండింగ్‌లో ఉంది","verified":"ధృవీకరించబడింది","rejected":"తిరస్కరించబడింది","uploadTitle":"ఉపగ్రహ చిత్రాలను అప్‌లోడ్ చేయండి","earlierImage":"మునుపటి ఉపగ్రహ చిత్రం","selectOlder":"పాత చిత్రాన్ని ఎంచుకోండి","laterImage":"తరువాతి ఉపగ్రహ చిత్రం","selectNewer":"కొత్త చిత్రాన్ని ఎంచుకోండి","uploadRun":"చిత్రాలను అప్‌లోడ్ చేసి విశ్లేషణ ప్రారంభించండి","monitoringLocation":"పర్యవేక్షణ స్థానం","imageComparison":"ఉపగ్రహ చిత్రాల పోలిక","systemArchitecture":"వ్యవస్థ నిర్మాణం","changeResults":"మార్పు గుర్తింపు ఫలితాలు","candidateInspection":"అభ్యర్థి ప్రాంత పరిశీలన","searchCandidate":"అభ్యర్థి ID ద్వారా వెతకండి","allStatuses":"అన్ని స్థితులు","candidateSummary":"అభ్యర్థి సారాంశం","verificationHistory":"ధృవీకరణ చరిత్ర","importantNotice":"ముఖ్యమైన గమనిక","previousStatus":"మునుపటి స్థితి","newStatus":"కొత్త స్థితి","dateTime":"తేదీ మరియు సమయం","candidateId":"అభ్యర్థి ID","downloadCandidateCsv":"అభ్యర్థి CSV డౌన్‌లోడ్ చేయండి","downloadPdf":"PDF నివేదిక డౌన్‌లోడ్ చేయండి","downloadHistoryCsv":"చరిత్ర CSV డౌన్‌లోడ్ చేయండి","earlierContext":"మునుపటి చిత్ర సందర్భం","area":"విస్తీర్ణం:","position":"స్థానం:","status":"స్థితి:","verify":"ధృవీకరించండి","reject":"తిరస్కరించండి","pendingButton":"పెండింగ్","candidate":"అభ్యర్థి","filterSummary":"మొత్తం {total} ప్రాంతాల్లో {visible} చూపబడుతున్నాయి.","noMatches":"మీ శోధనకు లేదా ఎంచుకున్న స్థితికి సరిపోలే ప్రాంతాలు లేవు.","noCandidates":"ఇంకా అభ్యర్థి ప్రాంతాలు అందుబాటులో లేవు.","loadingHistory":"చరిత్ర లోడ్ అవుతోంది...","noHistory":"ధృవీకరణ చరిత్ర అందుబాటులో లేదు.","selectBothImages":"దయచేసి రెండు చిత్రాలను ఎంచుకోండి.","invalidImage":"JPG, JPEG లేదా PNG చిత్రాలను ఎంచుకోండి.","sizeLimit":"రెండు చిత్రాల మొత్తం పరిమాణం 20 MB కంటే తక్కువగా ఉండాలి.","processing":"చిత్రాలు ప్రాసెస్ అవుతున్నాయి...","uploading":"చిత్రాలు అప్‌లోడ్ చేసి పోల్చబడుతున్నాయి. దయచేసి వేచి ఉండండి...","refreshing":"డాష్‌బోర్డ్ రిఫ్రెష్ అవుతోంది...","uploadFailed":"చిత్ర ప్రాసెసింగ్ విఫలమైంది.","updateFailed":"స్థితిని నవీకరించలేకపోయాము.","earlierImageShort":"మునుపటి చిత్రం","laterImageShort":"తరువాతి చిత్రం","workflowIntro":"QuarryWatch AI ఈ చిత్ర పర్యవేక్షణ విధానాన్ని అనుసరిస్తుంది:","step1Title":"01. చిత్ర ఇన్‌పుట్","step1Text":"మునుపటి మరియు తరువాతి ఉపగ్రహ చిత్రాలు","step2Title":"02. ప్రీప్రాసెసింగ్","step2Text":"చిత్రాన్ని లోడ్ చేసి పరిమాణం మార్చడం","step3Title":"03. చిత్ర సమలేఖనం","step3Text":"ECC ఆధారిత సమలేఖనం","step4Title":"04. సాధారణీకరణ","step4Text":"ప్రకాశాన్ని సర్దుబాటు చేయడం","step5Title":"05. మార్పు గుర్తింపు","step5Text":"పిక్సెల్ స్థాయి దృశ్య పోలిక","step6Title":"06. ప్రాంతాల వెలికితీత","step6Text":"మార్పు ఉండే ప్రాంతాలను గుర్తించడం","step7Title":"07. అభ్యర్థి ప్రాంతాల సృష్టి","step7Text":"అభ్యర్థి చిత్ర భాగాలను సేవ్ చేయడం","step8Title":"08. మానవ ధృవీకరణ","step8Text":"అభ్యర్థి ప్రాంతాలను పరిశీలించడం","step9Title":"09. స్థితి నిర్వహణ","step9Text":"పెండింగ్, ధృవీకరించబడింది లేదా తిరస్కరించబడింది","step10Title":"10. నివేదిక తయారీ","step10Text":"CSV మరియు PDF నివేదికలు","changeMap":"మార్పుల మ్యాప్","highlightedChanges":"హైలైట్ చేసిన మార్పులు","pixelsUnit":"పిక్సెల్స్","idLabel":"ID","xLabel":"X","yLabel":"Y","widthLabel":"వెడల్పు","heightLabel":"ఎత్తు","areaPixels":"విస్తీర్ణం (పిక్సెల్స్)","noCandidatesTable":"అభ్యర్థి ప్రాంతాలు అందుబాటులో లేవు.","uploadDescription":"దృశ్య మార్పులను పోల్చడానికి ఒకే పర్యవేక్షణ ప్రాంతానికి చెందిన మునుపటి మరియు తరువాతి ఉపగ్రహ చిత్రాలను అప్‌లోడ్ చేయండి.","illustrativeLocation":"ఉదాహరణ పర్యవేక్షణ స్థలం: చిక్కబళ్లాపూర్, కర్ణాటక. ఈ గుర్తు ధృవీకరించిన క్వారీ సరిహద్దు లేదా గుర్తింపు కోఆర్డినేట్ కాదు.","earlierImageTitle":"మునుపటి చిత్రం","laterImageTitle":"తరువాతి చిత్రం","alignedImageTitle":"సరిచేసిన తరువాతి చిత్రం","importantText":"QuarryWatch AI ఉపగ్రహ చిత్రాల పోలిక ద్వారా ప్రాథమిక దృశ్య మార్పు ప్రాంతాలను గుర్తిస్తుంది. ఇవి క్వారీ కార్యకలాపాలు లేదా చట్టవిరుద్ధ ఆక్రమణలను స్వయంచాలకంగా నిర్ధారించవు. సరిహద్దు ఉల్లంఘనపై నిర్ణయం తీసుకునే ముందు అధికారిక లీజు సరిహద్దు డేటా, ఖచ్చితమైన భౌగోళిక సూచనీకరణ మరియు మానవ ధృవీకరణ అవసరం.","languageNote":"మరిన్ని భారతీయ భాషలు జోడించబడుతున్నాయి."},"ur":{"languageLabel":"زبان منتخب کریں","tagline":"مصنوعی ذہانت پر مبنی سیٹلائٹ نگرانی اور کان کنی کی حدود میں تجاوزات کی شناخت کا نظام","navDashboard":"ڈیش بورڈ","navUpload":"تصاویر اپ لوڈ کریں","navMap":"نگرانی کا نقشہ","navArchitecture":"نظام کی ساخت","navDetection":"شناخت کے نتائج","navHistory":"تصدیق کی تاریخ","dashboardTitle":"ڈیش بورڈ کا جائزہ","totalCandidates":"امیدوار علاقوں کی کل تعداد","visualDifference":"ابتدائی بصری فرق","pending":"تصدیق زیرِ التوا","verified":"تصدیق شدہ","rejected":"مسترد","uploadTitle":"سیٹلائٹ تصاویر اپ لوڈ کریں","earlierImage":"پہلی سیٹلائٹ تصویر","selectOlder":"پرانی تصویر منتخب کریں","laterImage":"بعد کی سیٹلائٹ تصویر","selectNewer":"نئی تصویر منتخب کریں","uploadRun":"تصاویر اپ لوڈ کریں اور تجزیہ چلائیں","monitoringLocation":"نگرانی کا مقام","imageComparison":"سیٹلائٹ تصاویر کا موازنہ","systemArchitecture":"نظام کی ساخت","changeResults":"تبدیلی کی شناخت کے نتائج","candidateInspection":"امیدوار علاقے کا معائنہ","searchCandidate":"امیدوار ID تلاش کریں","allStatuses":"تمام حالتیں","candidateSummary":"امیدواروں کا خلاصہ","verificationHistory":"تصدیق کی تاریخ","importantNotice":"اہم اطلاع","previousStatus":"پچھلی حالت","newStatus":"نئی حالت","dateTime":"تاریخ اور وقت","candidateId":"امیدوار ID","downloadCandidateCsv":"امیدوار CSV ڈاؤن لوڈ کریں","downloadPdf":"PDF رپورٹ ڈاؤن لوڈ کریں","downloadHistoryCsv":"تاریخ CSV ڈاؤن لوڈ کریں","earlierContext":"پہلی تصویر کا سیاق","area":"رقبہ:","position":"مقام:","status":"حالت:","verify":"تصدیق کریں","reject":"مسترد کریں","pendingButton":"زیرِ التوا","candidate":"امیدوار","filterSummary":"کل {total} میں سے {visible} علاقے دکھائے جا رہے ہیں۔","noMatches":"آپ کی تلاش یا منتخب حالت سے کوئی علاقہ مطابقت نہیں رکھتا۔","noCandidates":"ابھی کوئی امیدوار علاقہ دستیاب نہیں۔","loadingHistory":"تاریخ لوڈ ہو رہی ہے...","noHistory":"تصدیق کی کوئی تاریخ دستیاب نہیں۔","selectBothImages":"براہ کرم دونوں تصاویر منتخب کریں۔","invalidImage":"براہ کرم JPG، JPEG یا PNG تصاویر منتخب کریں۔","sizeLimit":"دونوں تصاویر کا مجموعی سائز 20 MB سے کم ہونا چاہیے۔","processing":"تصاویر پر کارروائی جاری ہے...","uploading":"تصاویر اپ لوڈ اور موازنہ کی جا رہی ہیں۔ براہ کرم انتظار کریں...","refreshing":"ڈیش بورڈ تازہ ہو رہا ہے...","uploadFailed":"تصویر کی کارروائی ناکام ہوئی۔","updateFailed":"حالت اپ ڈیٹ نہیں ہو سکی۔","earlierImageShort":"پہلی تصویر","laterImageShort":"بعد کی تصویر","workflowIntro":"QuarryWatch AI تصاویر کی نگرانی کے لیے یہ طریقہ اپناتا ہے:","step1Title":"01. تصویر کا اندراج","step1Text":"پہلے اور بعد کی سیٹلائٹ تصاویر","step2Title":"02. ابتدائی پراسیسنگ","step2Text":"تصویر لوڈ کرنا اور سائز تبدیل کرنا","step3Title":"03. تصویر کی ہم آہنگی","step3Text":"ECC کی بنیاد پر ہم آہنگی","step4Title":"04. معمول پر لانا","step4Text":"روشنی میں تبدیلی","step5Title":"05. تبدیلی کی شناخت","step5Text":"پکسل کی سطح پر بصری موازنہ","step6Title":"06. علاقے نکالنا","step6Text":"ممکنہ تبدیلی والے علاقوں کی شناخت","step7Title":"07. امیدوار علاقے بنانا","step7Text":"امیدوار تصاویر کے حصے محفوظ کرنا","step8Title":"08. انسانی تصدیق","step8Text":"امیدوار علاقوں کا جائزہ","step9Title":"09. حیثیت کا انتظام","step9Text":"زیرِ التوا، تصدیق شدہ یا مسترد","step10Title":"10. رپورٹ تیار کرنا","step10Text":"CSV اور PDF رپورٹس","changeMap":"تبدیلی کا نقشہ","highlightedChanges":"نمایاں کی گئی تبدیلیاں","pixelsUnit":"پکسل","idLabel":"آئی ڈی","xLabel":"X","yLabel":"Y","widthLabel":"چوڑائی","heightLabel":"اونچائی","areaPixels":"رقبہ (پکسل)","noCandidatesTable":"کوئی امیدوار علاقہ دستیاب نہیں ہے۔","languageNote":"مزید بھارتی زبانیں شامل کی جا رہی ہیں۔","uploadDescription":"بصری تبدیلیوں کا موازنہ کرنے کے لیے ایک ہی نگرانی والے علاقے کی پہلے اور بعد کی سیٹلائٹ تصاویر اپ لوڈ کریں۔","illustrativeLocation":"مثالی نگرانی کا مقام: چکبالاپور، کرناٹک۔ یہ نشان تصدیق شدہ کان کی حد یا شناختی نقاط نہیں ہے۔","earlierImageTitle":"پہلی تصویر","laterImageTitle":"بعد کی تصویر","alignedImageTitle":"ہم آہنگ کی گئی بعد کی تصویر","importantText":"QuarryWatch AI سیٹلائٹ تصاویر کے موازنے سے ابتدائی بصری تبدیلی والے علاقوں کی نشاندہی کرتا ہے۔ یہ خود بخود کان کنی کی سرگرمی یا قانونی تجاوزات کی تصدیق نہیں کرتے۔ حدود کی خلاف ورزی پر نتیجہ اخذ کرنے سے پہلے سرکاری لیز کی حدود کا ڈیٹا، درست جغرافیائی حوالہ بندی اور انسانی تصدیق ضروری ہے۔"},"ta":{"languageLabel":"மொழியைத் தேர்ந்தெடுக்கவும்","tagline":"AI இயக்கும் செயற்கைக்கோள் கண்காணிப்பு மற்றும் குவாரி எல்லை ஆக்கிரமிப்பு கண்டறிதல் அமைப்பு","navDashboard":"டாஷ்போர்டு","navUpload":"படங்களைப் பதிவேற்றவும்","navMap":"கண்காணிப்பு வரைபடம்","navArchitecture":"கட்டமைப்பு","navDetection":"கண்டறிதல் முடிவுகள்","navHistory":"சரிபார்ப்பு வரலாறு","dashboardTitle":"டாஷ்போர்டு கண்ணோட்டம்","totalCandidates":"மொத்த வேட்பாளர் பகுதிகள்","visualDifference":"ஆரம்ப காட்சி வேறுபாடு","pending":"சரிபார்ப்பு நிலுவையில் உள்ளது","verified":"சரிபார்க்கப்பட்டது","rejected":"நிராகரிக்கப்பட்டது","uploadTitle":"செயற்கைக்கோள் படங்களைப் பதிவேற்றவும்","earlierImage":"முந்தைய செயற்கைக்கோள் படம்","selectOlder":"பழைய படத்தைத் தேர்ந்தெடுக்கவும்","laterImage":"பிந்தைய செயற்கைக்கோள் படம்","selectNewer":"புதிய படத்தைத் தேர்ந்தெடுக்கவும்","uploadRun":"படங்களைப் பதிவேற்றி பகுப்பாய்வைத் தொடங்கவும்","monitoringLocation":"கண்காணிப்பு இடம்","imageComparison":"செயற்கைக்கோள் பட ஒப்பீடு","systemArchitecture":"அமைப்பு கட்டமைப்பு","changeResults":"மாற்றக் கண்டறிதல் முடிவுகள்","candidateInspection":"வேட்பாளர் பகுதி ஆய்வு","searchCandidate":"வேட்பாளர் ID-ஐத் தேடவும்","allStatuses":"அனைத்து நிலைகள்","candidateSummary":"வேட்பாளர் சுருக்கம்","verificationHistory":"சரிபார்ப்பு வரலாறு","importantNotice":"முக்கிய அறிவிப்பு","previousStatus":"முந்தைய நிலை","newStatus":"புதிய நிலை","dateTime":"தேதி மற்றும் நேரம்","candidateId":"வேட்பாளர் ID","downloadCandidateCsv":"வேட்பாளர் CSV பதிவிறக்கம்","downloadPdf":"PDF அறிக்கை பதிவிறக்கம்","downloadHistoryCsv":"வரலாறு CSV பதிவிறக்கம்","earlierContext":"முந்தைய படச் சூழல்","area":"பரப்பளவு:","position":"இடம்:","status":"நிலை:","verify":"சரிபார்க்கவும்","reject":"நிராகரிக்கவும்","pendingButton":"நிலுவை","candidate":"வேட்பாளர்","filterSummary":"மொத்தம் {total} பகுதிகளில் {visible} காட்டப்படுகின்றன.","noMatches":"உங்கள் தேடல் அல்லது தேர்ந்தெடுத்த நிலைக்கு பொருந்தும் பகுதிகள் இல்லை.","noCandidates":"வேட்பாளர் பகுதிகள் எதுவும் இன்னும் இல்லை.","loadingHistory":"வரலாறு ஏற்றப்படுகிறது...","noHistory":"சரிபார்ப்பு வரலாறு இல்லை.","selectBothImages":"இரண்டு படங்களையும் தேர்ந்தெடுக்கவும்.","invalidImage":"JPG, JPEG அல்லது PNG படங்களைத் தேர்ந்தெடுக்கவும்.","sizeLimit":"இரண்டு படங்களின் மொத்த அளவு 20 MB-க்கு குறைவாக இருக்க வேண்டும்.","processing":"படங்கள் செயலாக்கப்படுகின்றன...","uploading":"படங்கள் பதிவேற்றப்பட்டு ஒப்பிடப்படுகின்றன. காத்திருக்கவும்...","refreshing":"டாஷ்போர்டு புதுப்பிக்கப்படுகிறது...","uploadFailed":"பட செயலாக்கம் தோல்வியடைந்தது.","updateFailed":"நிலையைப் புதுப்பிக்க முடியவில்லை.","earlierImageShort":"முந்தைய படம்","laterImageShort":"பிந்தைய படம்","workflowIntro":"QuarryWatch AI இந்தப் படக் கண்காணிப்பு செயல்முறையைப் பின்பற்றுகிறது:","step1Title":"01. பட உள்ளீடு","step1Text":"முந்தைய மற்றும் பிந்தைய செயற்கைக்கோள் படங்கள்","step2Title":"02. முன்செயலாக்கம்","step2Text":"படத்தை ஏற்றி அளவை மாற்றுதல்","step3Title":"03. படச் சீரமைப்பு","step3Text":"ECC அடிப்படையிலான சீரமைப்பு","step4Title":"04. இயல்பாக்கம்","step4Text":"ஒளிர்வைச் சரிசெய்தல்","step5Title":"05. மாற்றத்தைக் கண்டறிதல்","step5Text":"பிக்சல் அளவிலான காட்சி ஒப்பீடு","step6Title":"06. பகுதி பிரித்தெடுத்தல்","step6Text":"மாற்றம் உள்ள பகுதிகளைக் கண்டறிதல்","step7Title":"07. வேட்பாளர் உருவாக்கம்","step7Text":"வேட்பாளர் படத் துண்டுகளைச் சேமித்தல்","step8Title":"08. மனித சரிபார்ப்பு","step8Text":"வேட்பாளர் பகுதிகளை ஆய்வு செய்தல்","step9Title":"09. நிலை மேலாண்மை","step9Text":"நிலுவை, சரிபார்க்கப்பட்டது அல்லது நிராகரிக்கப்பட்டது","step10Title":"10. அறிக்கை உருவாக்கம்","step10Text":"CSV மற்றும் PDF அறிக்கைகள்","changeMap":"மாற்ற வரைபடம்","highlightedChanges":"முன்னிலைப்படுத்தப்பட்ட மாற்றங்கள்","pixelsUnit":"பிக்சல்கள்","idLabel":"ID","xLabel":"X","yLabel":"Y","widthLabel":"அகலம்","heightLabel":"உயரம்","areaPixels":"பரப்பளவு (பிக்சல்கள்)","noCandidatesTable":"வேட்பாளர் பகுதிகள் எதுவும் இல்லை。","languageNote":"மேலும் இந்திய மொழிகள் சேர்க்கப்படுகின்றன.","uploadDescription":"காட்சி மாற்றங்களை ஒப்பிட, ஒரே கண்காணிப்பு பகுதியின் முந்தைய மற்றும் பிந்தைய செயற்கைக்கோள் படங்களைப் பதிவேற்றவும்.","illustrativeLocation":"எடுத்துக்காட்டு கண்காணிப்பு இடம்: சிக்கபள்ளாப்பூர், கர்நாடகா. இந்தக் குறியீடு உறுதிப்படுத்தப்பட்ட குவாரி எல்லையையோ கண்டறிதல் координேட்டையையோ குறிக்காது.","earlierImageTitle":"முந்தைய படம்","laterImageTitle":"பிந்தைய படம்","alignedImageTitle":"சீரமைக்கப்பட்ட பிந்தைய படம்","importantText":"QuarryWatch AI செயற்கைக்கோள் படங்களை ஒப்பிட்டு ஆரம்பகட்ட காட்சி மாற்றப் பகுதிகளை அடையாளம் காண்கிறது. இவை குவாரி நடவடிக்கைகள் அல்லது சட்டவிரோத ஆக்கிரமிப்புகளைத் தானாக உறுதிப்படுத்தாது. எல்லை மீறல் குறித்து முடிவு எடுப்பதற்கு முன் அதிகாரப்பூர்வ குத்தகை எல்லைத் தரவு, துல்லியமான புவியியல் குறியீட்டமைப்பு மற்றும் மனித சரிபார்ப்பு தேவை."},"ml":{"languageLabel":"ഭാഷ തിരഞ്ഞെടുക്കുക","tagline":"AI അധിഷ്ഠിത ഉപഗ്രഹ നിരീക്ഷണവും ക്വാറി അതിർത്തി കൈയേറ്റം കണ്ടെത്തൽ സംവിധാനവും","navDashboard":"ഡാഷ്ബോർഡ്","navUpload":"ചിത്രങ്ങൾ അപ്‌ലോഡ് ചെയ്യുക","navMap":"നിരീക്ഷണ മാപ്പ്","navArchitecture":"ഘടന","navDetection":"കണ്ടെത്തൽ ഫലങ്ങൾ","navHistory":"പരിശോധനാ ചരിത്രം","dashboardTitle":"ഡാഷ്ബോർഡ് അവലോകനം","totalCandidates":"ആകെ സ്ഥാനാർത്ഥി മേഖലകൾ","visualDifference":"പ്രാഥമിക ദൃശ്യ വ്യത്യാസം","pending":"പരിശോധന കാത്തിരിക്കുന്നു","verified":"സ്ഥിരീകരിച്ചു","rejected":"നിരസിച്ചു","uploadTitle":"ഉപഗ്രഹ ചിത്രങ്ങൾ അപ്‌ലോഡ് ചെയ്യുക","earlierImage":"മുൻകാല ഉപഗ്രഹ ചിത്രം","selectOlder":"പഴയ ചിത്രം തിരഞ്ഞെടുക്കുക","laterImage":"പിന്നീടുള്ള ഉപഗ്രഹ ചിത്രം","selectNewer":"പുതിയ ചിത്രം തിരഞ്ഞെടുക്കുക","uploadRun":"ചിത്രങ്ങൾ അപ്‌ലോഡ് ചെയ്ത് വിശകലനം നടത്തുക","monitoringLocation":"നിരീക്ഷണ സ്ഥലം","imageComparison":"ഉപഗ്രഹ ചിത്ര താരതമ്യം","systemArchitecture":"സിസ്റ്റം ഘടന","changeResults":"മാറ്റം കണ്ടെത്തൽ ഫലങ്ങൾ","candidateInspection":"സ്ഥാനാർത്ഥി മേഖല പരിശോധന","searchCandidate":"സ്ഥാനാർത്ഥി ID തിരയുക","allStatuses":"എല്ലാ നിലകളും","candidateSummary":"സ്ഥാനാർത്ഥി സംഗ്രഹം","verificationHistory":"പരിശോധനാ ചരിത്രം","importantNotice":"പ്രധാന അറിയിപ്പ്","previousStatus":"മുൻ നില","newStatus":"പുതിയ നില","dateTime":"തീയതിയും സമയവും","candidateId":"സ്ഥാനാർത്ഥി ID","downloadCandidateCsv":"സ്ഥാനാർത്ഥി CSV ഡൗൺലോഡ് ചെയ്യുക","downloadPdf":"PDF റിപ്പോർട്ട് ഡൗൺലോഡ് ചെയ്യുക","downloadHistoryCsv":"ചരിത്ര CSV ഡൗൺലോഡ് ചെയ്യുക","earlierContext":"മുൻ ചിത്രത്തിന്റെ പശ്ചാത്തലം","area":"വിസ്തീർണം:","position":"സ്ഥാനം:","status":"നില:","verify":"സ്ഥിരീകരിക്കുക","reject":"നിരസിക്കുക","pendingButton":"കാത്തിരിക്കുന്നു","candidate":"സ്ഥാനാർത്ഥി","filterSummary":"ആകെ {total} മേഖലകളിൽ {visible} കാണിക്കുന്നു.","noMatches":"നിങ്ങളുടെ തിരയലിനോ തിരഞ്ഞെടുത്ത നിലയ്ക്കോ പൊരുത്തമുള്ള മേഖലകളില്ല.","noCandidates":"സ്ഥാനാർത്ഥി മേഖലകളൊന്നും ലഭ്യമല്ല.","loadingHistory":"ചരിത്രം ലോഡ് ചെയ്യുന്നു...","noHistory":"പരിശോധനാ ചരിത്രം ലഭ്യമല്ല.","selectBothImages":"ദയവായി രണ്ട് ചിത്രങ്ങളും തിരഞ്ഞെടുക്കുക.","invalidImage":"JPG, JPEG അല്ലെങ്കിൽ PNG ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കുക.","sizeLimit":"രണ്ട് ചിത്രങ്ങളുടെയും ആകെ വലുപ്പം 20 MB-ൽ താഴെയായിരിക്കണം.","processing":"ചിത്രങ്ങൾ പ്രോസസ്സ് ചെയ്യുന്നു...","uploading":"ചിത്രങ്ങൾ അപ്‌ലോഡ് ചെയ്ത് താരതമ്യം ചെയ്യുന്നു. കാത്തിരിക്കുക...","refreshing":"ഡാഷ്ബോർഡ് പുതുക്കുന്നു...","uploadFailed":"ചിത്ര പ്രോസസ്സിംഗ് പരാജയപ്പെട്ടു.","updateFailed":"നില അപ്‌ഡേറ്റ് ചെയ്യാനായില്ല.","earlierImageShort":"മുൻ ചിത്രം","laterImageShort":"പിന്നീടുള്ള ചിത്രം","workflowIntro":"QuarryWatch AI ഈ ചിത്ര നിരീക്ഷണ പ്രവർത്തനക്രമം പിന്തുടരുന്നു:","step1Title":"01. ചിത്ര ഇൻപുട്ട്","step1Text":"മുൻകാലത്തെയും ശേഷമുള്ളതുമായ ഉപഗ്രഹ ചിത്രങ്ങൾ","step2Title":"02. പ്രീപ്രോസസ്സിംഗ്","step2Text":"ചിത്രം ലോഡ് ചെയ്ത് വലുപ്പം മാറ്റൽ","step3Title":"03. ചിത്ര വിന്യാസം","step3Text":"ECC അടിസ്ഥാനമാക്കിയ വിന്യാസം","step4Title":"04. നോർമലൈസേഷൻ","step4Text":"തെളിച്ചം ക്രമീകരിക്കൽ","step5Title":"05. മാറ്റം കണ്ടെത്തൽ","step5Text":"പിക്സൽ തലത്തിലുള്ള ദൃശ്യ താരതമ്യം","step6Title":"06. പ്രദേശം വേർതിരിക്കൽ","step6Text":"മാറ്റം സംഭവിച്ചിരിക്കാവുന്ന പ്രദേശങ്ങൾ കണ്ടെത്തുക","step7Title":"07. സ്ഥാനാർത്ഥി സൃഷ്ടിക്കൽ","step7Text":"സ്ഥാനാർത്ഥി ചിത്ര ഭാഗങ്ങൾ സംരക്ഷിക്കുക","step8Title":"08. മനുഷ്യ പരിശോധന","step8Text":"സ്ഥാനാർത്ഥി പ്രദേശങ്ങൾ പരിശോധിക്കുക","step9Title":"09. നില നിയന്ത്രണം","step9Text":"കാത്തിരിക്കുന്നു, സ്ഥിരീകരിച്ചു അല്ലെങ്കിൽ നിരസിച്ചു","step10Title":"10. റിപ്പോർട്ട് തയ്യാറാക്കൽ","step10Text":"CSV, PDF റിപ്പോർട്ടുകൾ","changeMap":"മാറ്റങ്ങളുടെ മാപ്പ്","highlightedChanges":"ഹൈലൈറ്റ് ചെയ്ത മാറ്റങ്ങൾ","pixelsUnit":"പിക്സലുകൾ","idLabel":"ID","xLabel":"X","yLabel":"Y","widthLabel":"വീതി","heightLabel":"ഉയരം","areaPixels":"വിസ്തീർണം (പിക്സലുകൾ)","noCandidatesTable":"സ്ഥാനാർത്ഥി പ്രദേശങ്ങളൊന്നും ലഭ്യമല്ല。","languageNote":"കൂടുതൽ ഇന്ത്യൻ ഭാഷകൾ ചേർത്തുകൊണ്ടിരിക്കുന്നു.","uploadDescription":"ദൃശ്യ മാറ്റങ്ങൾ താരതമ്യം ചെയ്യാൻ ഒരേ നിരീക്ഷണ പ്രദേശത്തിന്റെ മുൻകാലത്തെയും ശേഷമുള്ളതുമായ ഉപഗ്രഹ ചിത്രങ്ങൾ അപ്‌ലോഡ് ചെയ്യുക.","illustrativeLocation":"ഉദാഹരണ നിരീക്ഷണ സ്ഥലം: ചിക്കബള്ളാപൂർ, കര്‍ണാടക. ഈ അടയാളം സ്ഥിരീകരിച്ച ക്വാറി അതിർത്തിയോ കണ്ടെത്തൽ കോർഡിനേറ്റോ അല്ല.","earlierImageTitle":"മുൻ ചിത്രം","laterImageTitle":"ശേഷമുള്ള ചിത്രം","alignedImageTitle":"ക്രമീകരിച്ച ശേഷമുള്ള ചിത്രം","importantText":"ഉപഗ്രഹ ചിത്രങ്ങളുടെ താരതമ്യത്തിലൂടെ പ്രാഥമിക ദൃശ്യ മാറ്റ പ്രദേശങ്ങൾ QuarryWatch AI തിരിച്ചറിയുന്നു. ഇവ ക്വാറി പ്രവർത്തനങ്ങളെയോ നിയമവിരുദ്ധ കൈയേറ്റങ്ങളെയോ സ്വയമേവ സ്ഥിരീകരിക്കുന്നില്ല. അതിർത്തി ലംഘനത്തെക്കുറിച്ച് നിഗമനത്തിലെത്തുന്നതിന് മുമ്പ് ഔദ്യോഗിക ലീസ് അതിർത്തി ഡാറ്റ, കൃത്യമായ ഭൂമിശാസ്ത്ര പരാമർശം, മനുഷ്യ പരിശോധന എന്നിവ ആവശ്യമാണ്."},"mr":{"languageLabel":"भाषा चुनें"},"bn":{"languageLabel":"Choose language"},"gu":{"languageLabel":"Choose language"},"pa":{"languageLabel":"Choose language"},"or":{"languageLabel":"Choose language"},"as":{"languageLabel":"Choose language"},"sa":{"languageLabel":"भाषा चुनें"},"ks":{"languageLabel":"Choose language"},"kok":{"languageLabel":"Choose language"},"mni":{"languageLabel":"Choose language"},"ne":{"languageLabel":"भाषा चुनें"},"sd":{"languageLabel":"Choose language"},"doi":{"languageLabel":"भाषा चुनें"},"brx":{"languageLabel":"Choose language"},"sat":{"languageLabel":"Choose language"},"mai":{"languageLabel":"भाषा चुनें"}};
+const languageSelect = document.getElementById("languageSelect");
+function dict() { return Object.assign({}, QW_TRANSLATIONS.en, QW_TRANSLATIONS[languageSelect ? languageSelect.value : "en"] || {}); }
+function t(key) { return dict()[key] || key; }
+function translateStatus(status) {
+    if (status === "Verified") return dict().verified || status;
+    if (status === "Rejected") return dict().rejected || status;
+    if (status === "Pending Verification") return dict().pending || status;
+    return status || "";
+}
+function applyLanguage(language) {
+    const selected = QW_TRANSLATIONS[language] || QW_TRANSLATIONS.en;
+    const dictionary = Object.assign({}, QW_TRANSLATIONS.en, selected);
+    document.documentElement.lang = language;
+
+    // Always assign every translatable element. Missing translations fall back
+    // to English instead of retaining text from the previously selected language.
+    document.querySelectorAll("[data-i18n]").forEach(function(element) {
+        const key = element.getAttribute("data-i18n");
+        if (Object.prototype.hasOwnProperty.call(dictionary, key)) {
+            element.textContent = dictionary[key];
+        }
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function(element) {
+        const key = element.getAttribute("data-i18n-placeholder");
+        element.placeholder = dictionary[key] || "";
+    });
+
+    // Keep backend status values in English in data-status; translate only display text.
+    document.querySelectorAll('[id^="status-"]').forEach(function(element) {
+        const rawStatus = element.dataset.status || element.textContent.trim();
+        element.dataset.status = rawStatus;
+        element.textContent = translateStatus(rawStatus);
+    });
+    document.querySelectorAll('[id^="table-status-"]').forEach(function(element) {
+        const rawStatus = element.dataset.status || element.textContent.trim();
+        element.dataset.status = rawStatus;
+        element.textContent = translateStatus(rawStatus);
+    });
+
+    // Keep the status filter's values unchanged for backend comparisons, translate labels.
+    const statusFilter = document.getElementById("candidateStatusFilter");
+    if (statusFilter) {
+        Array.from(statusFilter.options).forEach(function(option) {
+            if (option.value === "all") option.textContent = dictionary.allStatuses || "All statuses";
+            else option.textContent = translateStatus(option.value);
+        });
+    }
+
+    filterCandidates();
+    updateDashboardCounts();
+    loadHistory();
+    try { localStorage.setItem("quarrywatch-language", language); } catch (error) {}
+}
+let savedLanguage = "en";
+try { savedLanguage = localStorage.getItem("quarrywatch-language") || "en"; } catch (e) {}
+if (languageSelect) {
+    if (!languageSelect.querySelector('option[value="' + savedLanguage + '"]:not([disabled])')) savedLanguage = "en";
+    languageSelect.value = savedLanguage;
+    languageSelect.addEventListener("change", function() { applyLanguage(this.value); });
+}
+function previewImage(inputId, previewId) {
+    const input = document.getElementById(inputId), preview = document.getElementById(previewId);
+    if (!input || !preview) return;
+    input.addEventListener("change", function() {
+        const file = this.files[0];
+        if (file) { preview.src = URL.createObjectURL(file); preview.style.display = "block"; }
+        else { preview.removeAttribute("src"); preview.style.display = "none"; }
+    });
+}
+previewImage("beforeImage", "beforePreview");
+previewImage("afterImage", "afterPreview");
+
+document.getElementById("uploadForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    const form = this, button = document.getElementById("uploadButton"), message = document.getElementById("uploadMessage");
+    const before = document.getElementById("beforeImage").files[0], after = document.getElementById("afterImage").files[0];
+    if (!before || !after) { message.className = "status-message error"; message.textContent = t("selectBothImages"); return; }
+    if (!["image/jpeg","image/png"].includes(before.type) || !["image/jpeg","image/png"].includes(after.type)) {
+        message.className = "status-message error"; message.textContent = t("invalidImage"); return;
+    }
+    if (before.size + after.size > 20 * 1024 * 1024) {
+        message.className = "status-message error"; message.textContent = t("sizeLimit"); return;
+    }
+    button.disabled = true; button.textContent = t("processing");
+    message.className = "status-message success"; message.textContent = t("uploading");
+    try {
+        const response = await fetch("/upload_images", {method:"POST",body:new FormData(form)});
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || t("uploadFailed"));
+        message.textContent = data.message + " " + t("refreshing");
+        setTimeout(() => window.location.reload(), 1500);
+    } catch (error) {
+        message.className = "status-message error"; message.textContent = error.message;
+        button.disabled = false; button.textContent = t("uploadRun");
+    }
+});
+async function updateStatus(candidateId, status) {
+    try {
+        const response = await fetch("/update_status/" + candidateId, {
+            method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || t("updateFailed"));
+        const el = document.getElementById("status-" + candidateId);
+        el.dataset.status = status; el.textContent = translateStatus(status);
+        const tableCell = document.getElementById("table-status-" + candidateId);
+        if (tableCell) tableCell.textContent = translateStatus(status);
+        updateDashboardCounts(); filterCandidates(); loadHistory();
+    } catch (error) { alert(error.message); }
+}
+function filterCandidates() {
+    const search = document.getElementById("candidateSearch"), select = document.getElementById("candidateStatusFilter");
+    const summary = document.getElementById("candidateFilterSummary"), noMatches = document.getElementById("noCandidateMatches");
+    if (!search || !select || !summary || !noMatches) return;
+    const term = search.value.trim().toLowerCase(), selected = select.value;
+    const cards = document.querySelectorAll(".candidate-card"); let visible = 0;
+    cards.forEach(card => {
+        const id = (card.dataset.candidateId || "").toLowerCase();
+        const statusEl = card.querySelector('[id^="status-"]');
+        const status = statusEl ? (statusEl.dataset.status || "") : "";
+        const show = id.includes(term) && (selected === "all" || status === selected);
+        card.style.display = show ? "" : "none"; if (show) visible++;
+    });
+    summary.textContent = t("filterSummary").replace("{visible}",visible).replace("{total}",cards.length);
+    noMatches.textContent = t("noMatches");
+    noMatches.style.display = cards.length && !visible ? "block" : "none";
+}
+function updateDashboardCounts() {
+    let pending=0, verified=0, rejected=0;
+    document.querySelectorAll('[id^="status-"]').forEach(el => {
+        const status = el.dataset.status || "";
+        if (status === "Pending Verification") pending++;
+        else if (status === "Verified") verified++;
+        else if (status === "Rejected") rejected++;
+    });
+    document.getElementById("pendingCount").textContent = pending;
+    document.getElementById("verifiedCount").textContent = verified;
+    document.getElementById("rejectedCount").textContent = rejected;
+}
+async function loadHistory() {
+    const table = document.getElementById("historyTable");
+    try {
+        const response = await fetch("/verification_history");
+        const data = await response.json(); table.innerHTML = "";
+        if (!data.history || !data.history.length) {
+            table.innerHTML = '<tr><td colspan="4">' + t("noHistory") + '</td></tr>'; return;
+        }
+        data.history.slice().reverse().forEach(item => {
+            const row = document.createElement("tr");
+            const values = [t("candidate")+" "+item.candidate_id,
+                translateStatus(item.old_status || item.previous_status || ""),
+                translateStatus(item.new_status || ""), item.timestamp || item.date_time || ""];
+            values.forEach(value => { const cell=document.createElement("td"); cell.textContent=value; row.appendChild(cell); });
+            table.appendChild(row);
+        });
+    } catch (e) { table.innerHTML = '<tr><td colspan="4">' + t("noHistory") + '</td></tr>'; }
+}
+document.getElementById("candidateSearch").addEventListener("input", filterCandidates);
+document.getElementById("candidateStatusFilter").addEventListener("change", filterCandidates);
+applyLanguage(savedLanguage);
+updateDashboardCounts();
+filterCandidates();
+loadHistory();
+</script>
+
+</body>
+</html>
